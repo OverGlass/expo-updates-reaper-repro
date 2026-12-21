@@ -1,0 +1,27 @@
+{
+  "name": "updates-reaper-repro",
+  "version": "1.0.0",
+  "main": "index.js",
+  "dependencies": {
+    "expo": "~58.1.4",
+    "expo-build-properties": "~58.0.12",
+    "expo-status-bar": "~58.0.6",
+    "expo-updates": "58.0.23",
+    "react": "19.3.0",
+    "react-native": "0.88.2"
+  },
+  "scripts": {
+    "start": "expo start",
+    "export-updates": "sh scripts/export-updates.sh",
+    "server": "node server/index.js",
+    "publish-update": "node server/publish.js"
+  },
+  "private": true,
+  "expo": {
+    "install": {
+      "exclude": [
+        "expo-updates"
+      ]
+    }
+  }
+}

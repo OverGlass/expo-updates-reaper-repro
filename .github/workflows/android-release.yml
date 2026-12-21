@@ -1,0 +1,44 @@
+name: Android release APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: assembleRelease (maxUpdatesToKeep ${{ matrix.max_updates_to_keep }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # "default" leaves updates.maxUpdatesToKeep unset (expo-updates default: 2).
+        # "3" is the workaround build.
+        max_updates_to_keep: ['default', '3']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: 17
+      - run: npm ci
+      - name: Prebuild
+        run: npx expo prebuild --platform android --no-install --clean
+        env:
+          MAX_UPDATES_TO_KEEP: ${{ matrix.max_updates_to_keep != 'default' && matrix.max_updates_to_keep || '' }}
+      - name: Show the expo-updates meta-data in the manifest
+        run: grep -n 'expo.modules.updates' android/app/src/main/AndroidManifest.xml
+      - name: assembleRelease (signed with the debug keystore)
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,x86_64
+        env:
+          MAX_UPDATES_TO_KEEP: ${{ matrix.max_updates_to_keep != 'default' && matrix.max_updates_to_keep || '' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-release-maxUpdatesToKeep-${{ matrix.max_updates_to_keep }}
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
