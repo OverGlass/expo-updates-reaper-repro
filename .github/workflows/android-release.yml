@@ -42,3 +42,8 @@ jobs:
           name: app-release-maxUpdatesToKeep-${{ matrix.max_updates_to_keep }}
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r8-mapping-maxUpdatesToKeep-${{ matrix.max_updates_to_keep }}
+          path: android/app/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: error
